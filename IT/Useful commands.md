@@ -49,6 +49,8 @@ So, we have a folder, that we can apply configs to. And path to the configuratio
 ## Local gitignore
 `.git/info/exclude` - локальный аналог .gitignore, который не индексируется и не отслеживается.
 Он позволяет игнорировать файлы только на своём компьютере
+## Redo amend command
+To undo an accidental `git commit --amend` while keeping your modified files safe, run **`git reset --soft HEAD@{1}`**
 
 ---
 lsof (List Open Files) — отображает информацию об открытых файлах, сетевых соединениях, сокетах и процессах, которые их используют.
