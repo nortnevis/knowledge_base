@@ -22,10 +22,41 @@ Release-Acquire формирует одностороннюю связь, кот
 - Всё, что ниже становится непредсказуемым.
 ![[memory_barriers.jpg]]
 ## Atomic compare-exchange
-`compare_exchange_weak` и `compare_exchange_strong` отличаются тем, что слабая может давать ошибки. А сильная обрабатывает ошибки внутри себя в цикле.
+`compare_exchange_weak` и `compare_exchange_strong` отличаются тем, что слабая может давать ошибки, так как не все архитектуры могут произвести данную операцию в одну инструкцию. А сильная обрабатывает ошибки внутри себя в цикле.
+В случае с `weak` вариантом это выглядит так:
+1. Мы сравниваем `expected` и `current` значения и они равны.
+2. По условию мы должны произвести обмен значениями, но он может произвестись не атомарно.
+3. В этом случае возвращается false, хотя мы не трогали `expected` (смею предположить, что её изменение происходит только если изначально они не равны).
 Херб Саттер (Herb Sutter) [вывел](https://stackoverflow.com/questions/66493926/dont-really-get-the-logic-of-stdatomiccompare-exchange-weak-and-compare-exc) простое правило для выбора:
-1. Если вы пишете операцию в цикле (wait-loop) — используйте **`compare_exchange_weak`**.
-2. Если вы делаете замену без цикла — используйте **`compare_exchange_strong`**. 
+4. Если вы пишете операцию в цикле (wait-loop) — используйте **`compare_exchange_weak`**.
+5. Если вы делаете замену без цикла — используйте **`compare_exchange_strong`**. 
+## Синхронизация атомарных операций
+```cpp
+#include <vector>
+#include <atomic>
+#include <iostream>
+
+std::vector<int> data;
+std::atomic<bool> data_ready(false);
+
+void reader_thread()
+{
+	while(!data_ready.load())
+	{
+		std::this_thread::sleep(std::milliseconds(1));
+	}
+	std::cout<<”The answer=”<<data[0]<<”\n”;
+}
+
+void writer_thread()
+{
+	data.push_back(42);
+	data_ready=true;
+}
+```
+**synchronizes-with** is a low-level link between two **atomic operations**:  If thread A does an atomic **write** to `x`, and thread B does an atomic **read** of `x` that sees the value from that write, then A’s write **synchronizes-with** B’s read. (See the code snippet above).
+In a simply way: **If an atomic write’s value is observed by an atomic read—directly or through a chain of atomic operations—there is a synchronizes-with relationship between them, provided the memory-ordering tags are right. That relationship is the basic building block for saying one thread’s actions happen before another thread’s actions**
+То есть, у нас есть отношения синхронизации при использовании барьеров памяти. А они в свою очередь выстраиваясь в цепочку могут образовывать транзитивные причинно-следственные связи между пачками операций в разных потоках.
 ## Лямбда выражения
  У нас есть лямбда-выражение, которое не замыкается:
 ```cpp
