@@ -51,6 +51,10 @@ So, we have a folder, that we can apply configs to. And path to the configuratio
 Он позволяет игнорировать файлы только на своём компьютере
 ## Redo amend command
 To undo an accidental `git commit --amend` while keeping your modified files safe, run **`git reset --soft HEAD@{1}`**
+## List repos statuses
+```bash
+for d in ./*; do echo "$d:"; git -C $d st; echo "---"; done
+```
 
 ---
 lsof (List Open Files) — отображает информацию об открытых файлах, сетевых соединениях, сокетах и процессах, которые их используют.
