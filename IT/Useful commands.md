@@ -302,6 +302,28 @@ echo:
 .\file.exe
 ```
 
+---
+# Прокси для pacman и yay
+###### Для HTTP прокси
+```bash
+http_proxy=http://127.0.0.1:10809 https_proxy=http://127.0.0.1:10809 yay -Syu
+```
+###### Для SOCKS5 прокси
+```bash
+all_proxy=socks5h://127.0.0.1:10808 yay -Syu
+```
+Буква `h` в `socks5h` важна: она заставляет резолвить DNS-имена через сам прокси, а не напрямую.
+###### Нюанс с `sudo`
+Важный нюанс для `yay` и `pacman`: при установке пакетов `yay` вызывает `sudo pacman`, а `sudo` по умолчанию сбрасывает переменные окружения пользователя. Чтобы `pacman` тоже качал пакеты через прокси, добавьте флаг `-E`:
+```bash
+sudo -E pacman -Syu
+```
+Чтобы `yay` передавал переменные окружения в `sudo` автоматически, пропишите в `/etc/sudoers` (через `sudo visudo`):
+```bash
+Defaults env_keep += "http_proxy https_proxy ftp_proxy all_proxy HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY"
+```
+
+---
 # Debian apt utility
 Для отображения общей информации о пакете можно использовать команду:
 `apt-cache show <package_name>=<package_version>`
